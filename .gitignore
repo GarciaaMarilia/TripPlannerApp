@@ -1,0 +1,4 @@
+.env
+node_modules
+TripPlanner/node_modules
+TripPlanner-Web/node_modules
