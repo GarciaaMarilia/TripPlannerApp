@@ -15,6 +15,7 @@ const userSchema = z.object({
 const userResponseSchema = z.object({
  id: z.string().uuid(),
  name: z.string(),
+ email: z.string().email(),
 });
 
 const registerBodySchema = z.object({
@@ -33,7 +34,7 @@ const loginResponseSchema = z.object({
   .string()
   .regex(
    /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/,
-   "Invalid JWT token format"
+   "Invalid JWT token format",
   ),
  user: userResponseSchema,
 });
@@ -56,6 +57,6 @@ export async function login(app: FastifyTypedInstance) {
     },
    },
   },
-  loginController
+  loginController,
  );
 }

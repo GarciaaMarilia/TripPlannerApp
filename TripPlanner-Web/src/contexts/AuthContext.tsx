@@ -5,6 +5,7 @@ import {
  useEffect,
  useState,
 } from "react";
+import { useAuthStore } from "../stores/authStore";
 
 interface AuthContextType {
  isAuthenticated: boolean;
@@ -17,12 +18,13 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+ const { token } = useAuthStore();
+
  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-  return !!localStorage.getItem("token");
+  return !!token;
  });
 
  useEffect(() => {
-  const token = localStorage.getItem("token");
   if (token) {
    setIsAuthenticated(true);
   }

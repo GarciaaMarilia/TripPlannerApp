@@ -1,50 +1,43 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { DateRange } from "react-day-picker";
 
-import { ConfirmTripModal } from "./confirm-trip-modal";
 import { getDisplayedDate } from "../../utils/formatDate";
 import { DestinationAndDateStep } from "./steps/destination-and-date-step";
 
 import plannerImg from "../../../public/assets/logo.svg";
 import { saveTrip } from "../../services/create-trip-service";
+import { useAuthStore } from "../../stores/authStore";
 
 export function CreateTripPage() {
  const navigate = useNavigate();
  const [loading, setLoading] = useState<boolean>(false);
- const [ownerName, setOwnerName] = useState<string>("");
- const [ownerEmail, setOwnerEmail] = useState<string>("");
  const [destination, setDestination] = useState<string>("");
- const [isConfirmTripModalOpen, setIsConfirmTripModalOpen] =
-  useState<boolean>(false);
+
  const [eventStartAndEndDates, setEventStartAndEndDates] = useState<
   DateRange | undefined
  >();
+ const { user } = useAuthStore();
 
  const displayedDate = getDisplayedDate(eventStartAndEndDates) as string;
- const id_user = localStorage.getItem("userId");
 
- const handleTripModal = () => {
-  setIsConfirmTripModalOpen((prev) => !prev);
- };
-
- const createTrip = async (event: FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
+ const createTrip = async () => {
+  if (!user) return;
   try {
    setLoading(true);
    const tripData = {
     destination,
-    id_user,
+    id_user: user.id,
     eventStartAndEndDates,
-    owner_name: ownerName,
-    owner_email: ownerEmail,
+    owner_name: user.name,
+    owner_email: user.email,
    };
+   console.log('tripData', tripData)
    const response = await saveTrip(tripData);
-
    if (response) {
     const tripId = response;
-
+console.log('trip id', tripId)
     navigate(`/trips/${tripId}`);
    }
   } catch (error) {
@@ -64,14 +57,19 @@ export function CreateTripPage() {
      </p>
     </div>
 
-    <div className="space-y-4">
+    <form
+     onSubmit={(e) => {
+      e.preventDefault();
+      createTrip();
+     }}
+    >
      <DestinationAndDateStep
-      setConfirm={handleTripModal}
+      setConfirm={createTrip}
       setDestination={setDestination}
       eventStartAndEndDates={eventStartAndEndDates}
       setEventStartAndEndDates={setEventStartAndEndDates}
      />
-    </div>
+    </form>
 
     <p className="text-sm text-zinc-500">
      By planning your trip with plann.er you automatically agree <br />
@@ -86,18 +84,6 @@ export function CreateTripPage() {
      .
     </p>
    </div>
-
-   {/* {isConfirmTripModalOpen && (
-    <ConfirmTripModal
-     loading={loading}
-     date={displayedDate}
-     createTrip={createTrip}
-     destination={destination}
-     setOwnerName={setOwnerName}
-     setOwnerEmail={setOwnerEmail}
-     closeConfirmTripModal={handleTripModal}
-    />
-   )} */}
   </div>
  );
 }

@@ -24,7 +24,7 @@ export function LoginPage() {
     return;
    }
    const response: any = await authenticate(email, password); // TODO ANY
-console.log('response', response)
+
    if (response?.userId) { // TODO
     const userId = response.userId;
     navigate(`/listTrips/${userId}`);

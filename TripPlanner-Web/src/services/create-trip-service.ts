@@ -1,4 +1,5 @@
 import { api } from "../lib/axios";
+import { useAuthStore } from "../stores/authStore";
 
 export async function saveTrip(data: any) {
  // TODO: TIPAR DA MANEIRA CORRETA O DATA
@@ -9,7 +10,7 @@ export async function saveTrip(data: any) {
   owner_name,
   owner_email,
  } = data;
- const token = localStorage.getItem("token");
+ const { token } = useAuthStore.getState();
 
  if (!token) {
   return;

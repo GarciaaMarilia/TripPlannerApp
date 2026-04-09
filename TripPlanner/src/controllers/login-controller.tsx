@@ -15,14 +15,13 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 export async function loginController(
  request: FastifyRequest<{ Body: LoginBodySchema }>,
- reply: FastifyReply
+ reply: FastifyReply,
 ) {
  try {
   const { email, password } = request.body;
   const user = await prisma.user.findUnique({
    where: { email },
   });
-
   if (!JWT_SECRET) {
    throw new ClientError("JWT_SECRET is not defined in environment variables");
   }
@@ -41,9 +40,9 @@ export async function loginController(
    expiresIn: "1h",
   });
 
-  const { password: _, email: __, ...userWithoutPasswordAndEmail } = user;
+  const { password: _, ...userWithoutPassword } = user;
 
-  return reply.status(200).send({ token, user: userWithoutPasswordAndEmail });
+  return reply.status(200).send({ token, user: userWithoutPassword });
  } catch (error: unknown) {
   if (error instanceof ClientError) {
    reply.status(401).send({ error: error.message });

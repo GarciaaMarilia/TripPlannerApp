@@ -9,7 +9,7 @@ import { getDisplayedDate } from "../../../utils/formatDate";
 
 interface DestinationAndDateStepProps {
  eventStartAndEndDates: DateRange | undefined;
- setConfirm: React.Dispatch<React.SetStateAction<boolean>>;
+ setConfirm: () => void;
  setDestination: React.Dispatch<React.SetStateAction<string>>;
  setEventStartAndEndDates: React.Dispatch<
   React.SetStateAction<DateRange | undefined>
@@ -76,7 +76,7 @@ export function DestinationAndDateStep({
    )}
 
    <div className="w-full sm:w-auto flex justify-center">
-    <Button onClick={() => setConfirm(true)} variant="primary" size="full">
+    <Button onClick={setConfirm} variant="primary" size="full">
      Continue
      <ArrowRight className="size-5 ml-2" />
     </Button>
